@@ -1,12 +1,23 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
-app = FastAPI(title = "Expense Tracker API")
+app = FastAPI(title="Expense Tracker API")
 
 expenses = [
     {"id": 1, "title": "bus ticket", "amount": 40, "category": "travel"},
     {"id": 2, "title": "lunch", "amount": 120, "category": "food"},
     {"id": 3, "title": "notebook", "amount": 60, "category": "study"}
 ]
+
+class ExpenseCreate(BaseModel):
+    title: str
+    amount: int = Field(gt=0)
+    category: str
+
+
+# ===============================================
+# GET ROUTES
+# ===============================================
 
 @app.get("/")
 def home():
@@ -21,9 +32,19 @@ def get_expense(expense_id: int):
     for expense in expenses:
         if expense["id"] == expense_id:
             return expense
-    return {"error": "Expense not found"}
-
+    raise HTTPException(status_code=404, detail="Expense not found")
 
 @app.get("/summary")
 def get_summary():
     return {"count": len(expenses), "total": sum(expense["amount"] for expense in expenses)}
+
+# ===============================================
+# POST ROUTES
+# ===============================================
+
+@app.post("/expneses", status_code=201)
+def create_expense(new_expense: ExpenseCreate):
+    next_id = max((expense["id"] for expense in expenses), default=0) + 1
+    expense = {"id": next_id, **new_expense.model_dump()}
+    expenses.append(expense)
+    return expense

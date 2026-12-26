@@ -29,6 +29,12 @@ def update_expense(expense_id: int, changes: ExpenseUpdate):
     expense.update(changes.model_dump(exclude_none=True))
     return expense
 
+def find_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            return expense
+    raise HTTPException(status_code=404, detail="Expense Not Found!")
+
 # ===============================================
 # DELETE ROUTES
 # ===============================================
@@ -74,12 +80,6 @@ def get_category_summary(category: str):
 # ===============================================
 # POST ROUTES
 # ===============================================
-
-def find_expense(expense_id: int):
-    for expense in expenses:
-        if expense["id"] == expense_id:
-            return expense
-    raise HTTPException(status_code=404, detail="Expense Not Found!")
 
 @app.post("/expenses", status_code=201)
 def create_expense(new_expense: ExpenseCreate):

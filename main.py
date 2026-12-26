@@ -10,7 +10,7 @@ expenses = [
 ]
 
 class ExpenseCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=100)
     amount: int = Field(gt=0)
     category: str
 
@@ -35,8 +35,16 @@ def get_expense(expense_id: int):
     raise HTTPException(status_code=404, detail="Expense not found")
 
 @app.get("/summary")
-def get_summary():
-    return {"count": len(expenses), "total": sum(expense["amount"] for expense in expenses)}
+def get_summary(category: str):
+    matching = [expense for expense in expenses if expense["category"] == category]
+    if not matching:
+        raise HTTPException(status_code=404, detail="Category Not Found!")
+    return {
+        "category": category,
+        "count": len(matching),
+        "total": sum(expense["amount"] for expense in matching)
+    }
+
 
 # ===============================================
 # POST ROUTES

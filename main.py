@@ -42,7 +42,7 @@ def get_summary():
 # POST ROUTES
 # ===============================================
 
-@app.post("/expneses", status_code=201)
+@app.post("/expenses", status_code=201)
 def create_expense(new_expense: ExpenseCreate):
     next_id = max((expense["id"] for expense in expenses), default=0) + 1
     expense = {"id": next_id, **new_expense.model_dump()}

@@ -14,6 +14,29 @@ class ExpenseCreate(BaseModel):
     amount: int = Field(gt=0)
     category: str
 
+class ExpenseUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=100)
+    amount: int | None = Field(default=None, gt=0)
+    category: str | None = None
+
+# ===============================================
+# PATCH ROUTES
+# ===============================================
+
+@app.patch("/expenses/{expense_id}")
+def update_expense(expense_id: int, changes: ExpenseUpdate):
+    expense = find_expense(expense_id)
+    expense.update(changes.model_dump(exclude_none=True))
+    return expense
+
+# ===============================================
+# DELETE ROUTES
+# ===============================================
+
+@app.delete("/expenses/{expense_id}", status_code=204)
+def delete_expense(expense_id: int):
+    expense = find_expense(expense_id)
+    expenses.remove(expense)
 
 # ===============================================
 # GET ROUTES
@@ -29,10 +52,7 @@ def list_expenses():
 
 @app.get("/expenses/{expense_id}")
 def get_expense(expense_id: int):
-    for expense in expenses:
-        if expense["id"] == expense_id:
-            return expense
-    raise HTTPException(status_code=404, detail="Expense not found")
+    return find_expense(expense_id)    
 
 @app.get("/summary")
 def get_summary():
@@ -54,6 +74,12 @@ def get_category_summary(category: str):
 # ===============================================
 # POST ROUTES
 # ===============================================
+
+def find_expense(expense_id: int):
+    for expense in expenses:
+        if expense["id"] == expense_id:
+            return expense
+    raise HTTPException(status_code=404, detail="Expense Not Found!")
 
 @app.post("/expenses", status_code=201)
 def create_expense(new_expense: ExpenseCreate):
